@@ -27,8 +27,6 @@ namespace GiftDiscovery.Tooltip
         //------------------------------------------------
         internal static void Reset()
         {
-            if (_tooltip is not null)
-                TooltipRenderer.InvalidateSize(_tooltip);
             _tooltip = null;
             _cachedGiftQId = null;
             _cachedNearbyNPCSet.Clear();
@@ -80,7 +78,8 @@ namespace GiftDiscovery.Tooltip
             return _tooltip;
         }
 
-
+        //TODO Breakout the build to be more readible
+        //TODO match NPCTooltipSettings
         private static List<TooltipElement> BuildTooltip(
             StardewValley.Object obj)
         {
@@ -102,17 +101,15 @@ namespace GiftDiscovery.Tooltip
             // ---------------------------------------------------------
             string id = obj.QualifiedItemId;
 
-            IEnumerable<NPCGiftStatusData> Known(GiftTaste t) =>
-                LearnedGiftsHelper.GetKnownFor(id, t, mode)
-                    .Select(npc => NPCGiftStatus.GetNPCGiftStatus(npc));
+            IEnumerable<NPC> Known(GiftTaste t) =>
+                LearnedGiftsHelper.GetKnownFor(id, t, mode);
 
             int UnknownCount(GiftTaste t) =>
                 LearnedGiftsHelper.GetUnknownFor(id, t, mode).Count();
 
             int UnmetCount() =>
-                NPCGiftStatus.GetAllGiftableNPCs()
-                    .Select(NPCGiftStatus.GetNPCGiftStatus)
-                    .Count(c => c.IsUnmet);
+                GiftableNPCs.All()
+                    .Count(npc => !NPCGiftStatus.IsMet(npc));
 
             // ---------------------------------------------------------
             // Taste Sections
@@ -159,8 +156,7 @@ namespace GiftDiscovery.Tooltip
             {
                 // Unknown NPCs (all 5 tastes)
                 var unknownNPCs = LearnedGiftsHelper.GetUndiscoveredBy(id, mode)
-                    .Select(npc => NPCGiftStatus.GetNPCGiftStatus(npc))
-                    .Where(c => c.IsAvailable && c.IsMet)
+                    .Where(NPCGiftStatus.IsMet)
                     .ToList();
 
                 int unmet = UnmetCount();
@@ -202,14 +198,14 @@ namespace GiftDiscovery.Tooltip
         // ---------------------------------------------------------
         private static List<TooltipElement> BuildTasteSection(
             string label,
-            IEnumerable<NPCGiftStatusData> known,
+            IEnumerable<NPC> known,
             int unknownCount,
             int wrapSize,
             int maxRows)
         {
             var collapsible = known
-                .OrderBy(c => c.NPC.displayName)
-                .Select(c => BuildNPCSegment(c.NPC))
+                .OrderBy(npc => npc.displayName)
+                .Select(BuildNPCSegment)
                 .ToList();
 
             var end = new List<InlineSegment>();
@@ -248,14 +244,14 @@ namespace GiftDiscovery.Tooltip
         // Undiscovered Section Builder
         // ---------------------------------------------------------
         private static List<TooltipElement> BuildUndiscoveredSection(
-            IEnumerable<Models.NPCGiftStatusData> unknownNPCs,
+            IEnumerable<NPC> unknownNPCs,
             int unmetCount,
             int wrapSize,
             int maxRows)
         {
             var collapsible = unknownNPCs
-                .OrderBy(c => c.NPC.displayName)
-                .Select(c => BuildNPCSegment(c.NPC))
+                .OrderBy(npc => npc.displayName)
+                .Select(BuildNPCSegment)
                 .ToList();
 
             var end = new List<InlineSegment>();
@@ -301,14 +297,12 @@ namespace GiftDiscovery.Tooltip
                 ModEntry.ModConfig.EmphasizeNearbyNPCs &&
                 NPCLocation.IsNPCNearby(npc, ModEntry.ModConfig.NearbyRangeTilesGiftTooltip);
             
-            bool canGiftToday = NPCGiftStatus.GetNPCGiftStatus(npc).CanGiftToday;
-
             bool isBold = false;
-
 
             if (isNearby)
             {
-                if (ModEntry.ModConfig.DeemphasizeAlreadyGifted && !canGiftToday)
+                if (ModEntry.ModConfig.DeemphasizeAlreadyGifted && 
+                    !NPCGiftStatus.CanGiftToday(npc))
                     isBold = false;
                 else
                     isBold = true;

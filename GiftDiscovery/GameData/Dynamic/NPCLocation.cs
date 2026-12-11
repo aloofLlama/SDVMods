@@ -33,7 +33,7 @@ namespace GiftDiscovery.GameData.Dynamic
 
         internal static HashSet<string> GetNearbyNPCNames(int range)
         {
-            return NPCGiftStatus.GetAllGiftableNPCs()
+            return GiftableNPCs.All()
                 .Select(npc => new { npc, dist = GetPlayerToNPCDistance(npc) })
                 .Where(x => x.dist.HasValue && x.dist.Value <= range)
                 .Select(x => x.npc.Name)
@@ -56,7 +56,7 @@ namespace GiftDiscovery.GameData.Dynamic
             NPC? closest = null;
             float bestDist = float.MaxValue;
 
-            foreach (var npc in NPCGiftStatus.GetAllGiftableNPCs())
+            foreach (var npc in GiftableNPCs.All())
             {
                 float? distance = GetPlayerToNPCDistance(npc);
                 if (distance is null)

@@ -62,7 +62,7 @@ namespace GiftDiscovery.GameData.Static
             string timer = "Build Giftable Object List";
             SDVCommonServices.PerfBegin(timer);
 
-            var giftableNPCs = NPCGiftStatus.GetAllGiftableNPCs();
+            var giftableNPCs = GiftableNPCs.All();
 
             _giftableObjects = new List<SObject>();
             _giftableQIds = new HashSet<string>();

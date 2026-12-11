@@ -18,19 +18,11 @@ namespace GiftDiscovery.Helpers
             GiftTaste taste,
             TasteSourceMode mode)
         {
-            return NPCGiftStatus.GetAllGiftableNPCs()
-                .Select(NPCGiftStatus.GetNPCGiftStatus)
-                //.Where(c => c.IsAvailable) //with this included e.g. Sandy wont show up until met
-                .Where((c) =>
-                {
-                    var canonical = TasteMap.GetTasteForNPCItemPair(qId, c.NPC);
-                    if (canonical != taste)
-                        return false;
-
-                    return IsKnown(qId, c.NPC, mode);
-                })
-                .Select((c) => c.NPC)
-                .OrderBy(( npc) => npc.displayName);
+            return GiftableNPCs.All()
+                .Where(npc =>
+                    TasteMap.GetTasteForNPCItemPair(qId, npc) == taste
+                    && IsKnown(qId, npc, mode))
+                .OrderBy(npc => npc.displayName);
         }
 
         // ---------------------------------------------------------
@@ -42,18 +34,12 @@ namespace GiftDiscovery.Helpers
             TasteSourceMode mode)
         {
             if (mode == TasteSourceMode.All)
-                yield break;
+                return Enumerable.Empty<NPC>();
 
-            foreach (var c in NPCGiftStatus.GetAllGiftableNPCs()
-                .Select(NPCGiftStatus.GetNPCGiftStatus))
-            {
-                var canonical = TasteMap.GetTasteForNPCItemPair(qId, c.NPC);
-                if (canonical != taste)
-                    continue;
-
-                if (IsUnknown(qId, c.NPC, mode))
-                    yield return c.NPC;
-            }
+            return GiftableNPCs.All()
+                .Where(npc =>
+                    TasteMap.GetTasteForNPCItemPair(qId, npc) == taste
+                    && IsUnknown(qId, npc, mode));
         }
 
         // ---------------------------------------------------------
@@ -64,18 +50,12 @@ namespace GiftDiscovery.Helpers
             TasteSourceMode mode)
         {
             if (mode == TasteSourceMode.All)
-                yield break;
+                return Enumerable.Empty<NPC>();
 
-            foreach (var c in NPCGiftStatus.GetAllGiftableNPCs()
-                .Select(NPCGiftStatus.GetNPCGiftStatus))
-            {
-                var canonical = TasteMap.GetTasteForNPCItemPair(qId, c.NPC);
-                if (canonical == null)
-                    continue;
-
-                if (IsUnknown(qId, c.NPC, mode))
-                    yield return c.NPC;
-            }
+            return GiftableNPCs.All()
+                .Where(npc =>
+                    TasteMap.GetTasteForNPCItemPair(qId, npc) != null
+                    && IsUnknown(qId, npc, mode));
         }
 
 
@@ -87,17 +67,10 @@ namespace GiftDiscovery.Helpers
             GiftTaste taste,
             TasteSourceMode mode)
         {
-            foreach (string qId in GiftableObjectList.GetAllGiftableIds())
-            {
-
-                var canonical = TasteMap.GetTasteForNPCItemPair(qId, npc);
-                if (canonical != taste)
-                    continue;
-
-                if (IsKnown(qId, npc, mode))
-                    yield return qId;
-            }
-
+            return GiftableObjectList.GetAllGiftableIds()
+                .Where(qId =>
+                    TasteMap.GetTasteForNPCItemPair(qId, npc) == taste
+                    && IsKnown(qId, npc, mode));
         }
 
         // ---------------------------------------------------------
@@ -113,12 +86,10 @@ namespace GiftDiscovery.Helpers
 
             string timer = "Get Unknown Gifts for NPC";  // Logs {name} took {ms} ms
             SDVCommonServices.PerfBegin(timer);
-            int cnt = 0;
 
             foreach (var obj in GiftableObjectList.GetAllGiftableObjects())
             {
                 string qId = obj.QualifiedItemId;
-                cnt++;
                 var canonical = TasteMap.GetTasteForNPCItemPair(qId, npc);
                 if (canonical != taste)
                     continue;

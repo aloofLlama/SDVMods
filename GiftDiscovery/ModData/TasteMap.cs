@@ -56,7 +56,7 @@ namespace GiftDiscovery.ModData
 
             _tasteMap = new Dictionary<string, Dictionary<string, GiftTaste>>();
 
-            foreach (var npc in NPCGiftStatus.GetAllGiftableNPCs())
+            foreach (var npc in GiftableNPCs.All())
             {
                 var map = BuildIndividualTasteMap(npc);
                 _tasteMap![npc.Name] = map;

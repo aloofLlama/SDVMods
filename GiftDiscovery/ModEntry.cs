@@ -99,7 +99,7 @@ namespace GiftDiscovery
             {
                 // Social Menu
                 case { NPC: not null }:
-                    if (NPCGiftStatus.IsGiftableNPC(hover.NPC))
+                    if (GiftableNPCs.IsGiftable(hover.NPC))
                     {
                         NPCGiftTooltipBuilder.DrawTooltip(e.SpriteBatch, hover.NPC!);
                         drewNPCMenuTooltip = true;
@@ -141,7 +141,7 @@ namespace GiftDiscovery
 
             // NPC proximity tooltip (only for giftable NPCs)
             NPC? nearest = NPCLocation.GetClosestNearbyNPC(ModEntry.ModConfig.NearbyRangeTilesNPCTooltip);
-            if (nearest != null && NPCGiftStatus.IsGiftableNPC(nearest))
+            if (nearest != null && GiftableNPCs.IsGiftable(nearest))
             {
                 NPCGiftTooltipBuilder.DrawTooltip(e.SpriteBatch, nearest);
 

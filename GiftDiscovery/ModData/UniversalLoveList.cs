@@ -55,7 +55,7 @@ namespace GiftDiscovery.ModData
 
             _universalLoveIds = new HashSet<string>();
 
-            var giftableNPCs = NPCGiftStatus.GetAllGiftableNPCs();
+            var giftableNPCs = GiftableNPCs.All();
             var giftableIds = GiftableObjectList.GetAllGiftableIds();
 
             int totalGiftable = giftableNPCs.Count;

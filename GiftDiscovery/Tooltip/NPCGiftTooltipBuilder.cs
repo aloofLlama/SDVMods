@@ -42,10 +42,10 @@ namespace GiftDiscovery.Tooltip
         internal static void DrawTooltip(SpriteBatch b, NPC npc)
         {
             var elements = GetTooltip(npc);
-            if (elements != null)
-                TooltipRenderer.DrawBottomRight(b, elements);
+            if (elements is null || elements.Count == 0)
+                return;
 
-            return;
+            TooltipRenderer.DrawBottomRight(b, elements);
         }
 
         private static List<TooltipElement>? GetTooltip(NPC npc)
@@ -61,7 +61,6 @@ namespace GiftDiscovery.Tooltip
             if (!TooltipInvalidated)
                 return _tooltip;
 
-            // Rebuild
             _tooltip = BuildTooltip(npc);
             RefreshCache(npc);
 

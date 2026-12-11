@@ -1,4 +1,4 @@
-﻿using GiftDiscovery.GameData.Static;
+﻿using GiftDiscovery.GameData.Dynamic;
 using GiftDiscovery.Models;
 using Microsoft.Xna.Framework;
 using SDVCommon.Helpers.Tooltip;
@@ -17,14 +17,12 @@ namespace GiftDiscovery.Helpers
 
         public static Color GetNPCNameColor(NPC npc)
         {
-            NPCGiftStatusData status = NPCGiftStatus.GetNPCGiftStatus(npc);
-
             if (ModEntry.ModConfig.DeemphasizeAlreadyGifted &&
-                !status.CanGiftToday)
+                !NPCGiftStatus.CanGiftToday(npc))
                 return TooltipColors.Muted;
 
             if (ModEntry.ModConfig.HighlightNotMaxFriendship)
-                return status.IsMaxHeart ? TooltipColors.Normal : TooltipColors.Perfection;
+                return HeartStatus.IsMaxHearts(npc) ? TooltipColors.Normal : TooltipColors.Perfection;
 
             return TooltipColors.Normal;
         }

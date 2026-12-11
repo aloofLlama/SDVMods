@@ -27,7 +27,7 @@ namespace GiftDiscovery.Helpers
             ModSource.Initialize(helper);
 
             //Gamedata static
-            NPCGiftStatus.Initialize(); //updated
+            GiftableNPCs.Initialize(); //updated
             GiftableObjectList.Initialize(); //updated
 
             //Moddata
@@ -44,7 +44,7 @@ namespace GiftDiscovery.Helpers
         {
             //Gamedata static
             GiftableObjectList.Reset();
-            NPCGiftStatus.Reset();
+            GiftableNPCs.Reset();
 
             //Moddata
             TasteMap.Reset();
